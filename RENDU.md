@@ -121,23 +121,13 @@ Après la bascule de retour, la dernière vérification de santé indiquait `mon
 
 En production, une bascule par commit conserve la configuration choisie dans Git, permet de relire les changements et fournit un historique des déploiements et retours arrière.
 
-## Bonus B — fine-tuning Colab supplémentaire : Boutique Atlas
+## Boutique Atlas — expérience complémentaire
 
-Cette expérience est distincte des versions v1/v2 obligatoires de Polytechnique. Le notebook Boutique est un fichier séparé : [ouvrir dans Colab](https://colab.research.google.com/github/oussama12358/llm-lab/blob/evaluation-verified-work/finetune/boutique_personnalisee_colab.ipynb). Il charge `lamini/product-catalog-questions`, un catalogue public sous CC BY 4.0 construit à partir du jeu Instacart de Kaggle. Il sélectionne au maximum 300 produits, avec séparation par produit entre entraînement et test. Ce catalogue décrit des produits publics, pas les stocks, prix ou politiques d’une boutique réelle. Si l’enseignant exige des données propres à une boutique réelle pour le bonus B, cette expérience ne suffit pas à le démontrer.
+Cette expérience est distincte des modèles Polytechnique v1/v2. Le [notebook Boutique](https://colab.research.google.com/github/oussama12358/llm-lab/blob/evaluation-verified-work/finetune/boutique_personnalisee_colab.ipynb) utilise le catalogue public `lamini/product-catalog-questions`, issu d’Instacart (Kaggle), sous licence CC BY 4.0.
 
-Le notebook enregistré indique 27 443 lignes brutes, 300 produits retenus (240 pour l’entraînement, 60 pour le test), et une Tesla T4 de 14,6 Go. Le fine-tuning LoRA a duré six époques. Les pertes moyennes affichées étaient de 1,097, 0,621, 0,296, 0,113, 0,040 et 0,018 ; la mémoire GPU maximale rapportée était de 13,4 Go. Sur les dix premières questions de test, le rappel lexical est passé de 2,3 % à 36,9 %, et aucune réponse n’a atteint 80 %. Le rappel lexical ne garantit pas l’exactitude factuelle.
+Sur une Tesla T4, six époques de LoRA ont été réalisées sur 300 produits, dont 240 pour l’entraînement et 60 pour le test. Sur dix questions, le rappel lexical est passé de 2,3 % à 36,9 %. Cette mesure ne garantit pas l’exactitude factuelle.
 
-La validation enregistrée dans le notebook a confirmé l’en-tête GGUF du fichier `/content/boutique-atlas-catalogue-q4_k_m.gguf`, de 2 019 377 312 octets, et affiché le SHA-256 `73d4d996f80ca793bbdd815e47500971b28dcabc6d84193623d0be0b9c1987c9`. Le fichier local a la même taille et la même empreinte.
-
-Dans le registre S3 versionné, l’objet `boutique-atlas/boutique-atlas-catalogue-q4_k_m.gguf` porte le SHA-256 complet `73d4d996f80ca793bbdd815e47500971b28dcabc6d84193623d0be0b9c1987c9`, qui correspond à l’export enregistré et au fichier local. L’objet `boutique-atlas/v1/boutique-atlas-catalogue-q4_k_m.gguf` existe aussi et a la même taille, mais S3 ne fournit pour lui qu’un checksum CRC64NVME ; son identité avec cet export n’est pas vérifiée.
-
-Le rapport de disponibilité `pc_assistant_safe` indique encore `ssm_execution_available=false`, mais l’accès SSM a été vérifié avec AWS Systems Manager Run Command sur l’instance existante. Le volume EBS racine a été agrandi de 30 à 40 Gio après autorisation ; après extension de la partition et du système de fichiers XFS, environ 14 Gio étaient disponibles.
-
-Le modèle Boutique a ensuite été installé avec le script de déploiement existant sous le nom Ollama `boutique-atlas:catalogue`. L’API de l’application a répondu HTTP 200 à une question de test sur le catalogue. La réponse a cité la catégorie « Home Decor ». L’application a ensuite été remise sur `mon-assistant:v2` avec le profil v2 existant ; `/api/health` a confirmé `modele_pret=true`. Les deux modèles Polytechnique restent installés, et `boutique-atlas:catalogue` reste présent dans Ollama. Le modèle actif de l’application est donc Polytechnique v2 ; le modèle Boutique n’est pas l’actuel modèle par défaut.
-
-L’objet Boutique utilisé est `s3://llm-lab-modeles-403213001826/boutique-atlas/boutique-atlas-catalogue-q4_k_m.gguf`. Son empreinte locale vérifiée est `73d4d996f80ca793bbdd815e47500971b28dcabc6d84193623d0be0b9c1987c9`. L’objet distinct sous `boutique-atlas/v1/` n’a pas de checksum SHA-256 exploitable pour comparaison ; son identité avec cet export n’est pas établie. Le déploiement Boutique a utilisé le premier objet, dont l’empreinte correspond au fichier exporté documenté plus haut.
-
-Cette expérience sur un catalogue public ne remplit pas encore toute la chaîne exigée pour le bonus B : le notebook doit afficher `SOURCE = "perso"` et `MES_FAITS`, et la même empreinte doit être vérifiée dans `deploy/modele.env`, dans le pipeline et dans une capture de l’interface répondant sur ce sujet avec `NOM:v2`. Le dépôt ne contient pas actuellement ces preuves Boutique. Le test HTTP 200 par SSM est un test de fumée de l’application, pas une exécution du pipeline.
+Le GGUF a été stocké dans S3 sous `boutique-atlas/boutique-atlas-catalogue-q4_k_m.gguf` avec le SHA-256 `73d4d996f80ca793bbdd815e47500971b28dcabc6d84193623d0be0b9c1987c9`. Installé sous `boutique-atlas:catalogue`, il a répondu à un test API. L’application a ensuite été restaurée sur `mon-assistant:v2`. Ce test ne constitue pas une exécution du pipeline. Le catalogue ne contient pas les données privées d’une boutique réelle.
 
 ### Expérience Boutique Atlas avec sélection personnelle
 
