@@ -155,7 +155,7 @@ Le GGUF exporté contient 2 019 377 312 octets. Son SHA-256, vérifié sur le fi
 
 ![Export et empreinte dans Colab](rendu/boutique-perso-export-colab.jpg)
 
-Le dépôt dans le registre et le déploiement de cette nouvelle version restent à vérifier.
+L’envoi de cette nouvelle version a été interrompu par un refus explicite d’AWS. Le dernier avancement affiché était de 210 parties sur 241. L’objet final et son déploiement ne sont pas confirmés. Le transfert multipartiel peut rester présent dans le registre et entraîner des frais de stockage. Aucun déploiement de cette version n’est attesté à ce stade.
 
 [Liste des versions S3 vérifiée le 2 janvier 2027](rendu/registre-versions-verifie.json). Les clés et dates affichées proviennent de la liste des versions S3.
 
